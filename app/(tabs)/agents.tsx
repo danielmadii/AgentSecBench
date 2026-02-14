@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, Platform, Pressable, TextInput, Modal } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -8,20 +7,21 @@ import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { useData } from "@/lib/data-context";
+import { useSidebar } from "@/lib/sidebar-context";
 import AgentCard from "@/components/AgentCard";
+import ScreenHeader from "@/components/ScreenHeader";
 
 const MODELS = ["gpt-4", "gpt-3.5", "claude-3", "gemini-pro"];
 
 export default function AgentsScreen() {
-  const insets = useSafeAreaInsets();
   const c = Colors.dark;
   const { agents, addAgent, toggleAgentStatus } = useData();
+  const { open } = useSidebar();
   const [showModal, setShowModal] = useState(false);
   const [newName, setNewName] = useState("");
   const [newModel, setNewModel] = useState("gpt-4");
   const [newWhatsapp, setNewWhatsapp] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const webTop = Platform.OS === "web" ? 67 : 0;
 
   const filteredAgents = agents.filter((a) =>
     a.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -46,25 +46,26 @@ export default function AgentsScreen() {
     <View style={[styles.container, { backgroundColor: c.background }]}>
       <LinearGradient colors={[c.gradient.start, c.gradient.end]} style={StyleSheet.absoluteFill} />
 
+      <ScreenHeader
+        title="Agents"
+        onMenuPress={open}
+        rightAction={
+          <Pressable
+            style={({ pressed }) => [styles.addBtn, { opacity: pressed ? 0.8 : 1 }]}
+            onPress={() => setShowModal(true)}
+          >
+            <LinearGradient colors={[c.primary, "#5A52E0"]} style={styles.addBtnGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+              <Ionicons name="add" size={20} color="#FFF" />
+            </LinearGradient>
+          </Pressable>
+        }
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + webTop + 16, paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 120 }]}
       >
         <Animated.View entering={FadeInDown.duration(400).delay(100)}>
-          <View style={styles.header}>
-            <Text style={[styles.title, { color: c.text }]}>Agents</Text>
-            <Pressable
-              style={({ pressed }) => [styles.addBtn, { opacity: pressed ? 0.8 : 1 }]}
-              onPress={() => setShowModal(true)}
-            >
-              <LinearGradient colors={[c.primary, "#5A52E0"]} style={styles.addBtnGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                <Ionicons name="add" size={20} color="#FFF" />
-              </LinearGradient>
-            </Pressable>
-          </View>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(400).delay(150)}>
           <View style={[styles.searchWrapper, { backgroundColor: c.inputBg, borderColor: c.border }]}>
             <Ionicons name="search" size={18} color={c.textTertiary} />
             <TextInput
@@ -88,7 +89,7 @@ export default function AgentsScreen() {
 
         <View style={styles.grid}>
           {filteredAgents.map((agent, index) => (
-            <Animated.View key={agent.id} entering={FadeInDown.duration(300).delay(200 + index * 80)} style={styles.gridItem}>
+            <Animated.View key={agent.id} entering={FadeInDown.duration(300).delay(150 + index * 80)} style={styles.gridItem}>
               <AgentCard
                 agent={agent}
                 onPress={() => router.push({ pathname: "/agent/[id]", params: { id: agent.id } })}
@@ -181,11 +182,6 @@ export default function AgentsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
-  header: {
-    flexDirection: "row", justifyContent: "space-between",
-    alignItems: "center", marginBottom: 16,
-  },
-  title: { fontSize: 28, fontFamily: "Inter_700Bold" },
   addBtn: { borderRadius: 12, overflow: "hidden" },
   addBtnGradient: {
     width: 40, height: 40, borderRadius: 12,
@@ -199,10 +195,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 15, fontFamily: "Inter_400Regular" },
   count: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 12 },
-  grid: {
-    flexDirection: "row", flexWrap: "wrap",
-    gap: 12,
-  },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   gridItem: { width: "47%", flexGrow: 1, minWidth: 150 },
   empty: { alignItems: "center", paddingVertical: 60, gap: 8 },
   emptyTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
@@ -211,9 +204,7 @@ const styles = StyleSheet.create({
     flex: 1, backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center", padding: 24,
   },
-  modalContent: {
-    borderRadius: 20, borderWidth: 1, padding: 24,
-  },
+  modalContent: { borderRadius: 20, borderWidth: 1, padding: 24 },
   modalHeader: {
     flexDirection: "row", justifyContent: "space-between",
     alignItems: "center", marginBottom: 24,
@@ -222,9 +213,8 @@ const styles = StyleSheet.create({
   modalField: { marginBottom: 18 },
   modalLabel: { fontSize: 13, fontFamily: "Inter_500Medium", marginBottom: 6 },
   modalInput: {
-    borderRadius: 12, borderWidth: 1,
-    height: 48, paddingHorizontal: 14,
-    fontSize: 15, fontFamily: "Inter_400Regular",
+    borderRadius: 12, borderWidth: 1, height: 48,
+    paddingHorizontal: 14, fontSize: 15, fontFamily: "Inter_400Regular",
   },
   modelRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   modelChip: {

@@ -1,14 +1,15 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, Platform, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { router } from "expo-router";
 import Colors from "@/constants/colors";
 import { useData } from "@/lib/data-context";
+import { useSidebar } from "@/lib/sidebar-context";
 import StatCard from "@/components/StatCard";
 import GlassCard from "@/components/GlassCard";
+import ScreenHeader from "@/components/ScreenHeader";
 
 const ACTIVITY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   agent_created: "add-circle-outline",
@@ -19,10 +20,9 @@ const ACTIVITY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 export default function DashboardScreen() {
-  const insets = useSafeAreaInsets();
   const c = Colors.dark;
   const { stats, activities, agents } = useData();
-  const webTop = Platform.OS === "web" ? 67 : 0;
+  const { open } = useSidebar();
 
   const formatTime = (ts: string) => {
     const d = new Date(ts);
@@ -37,27 +37,24 @@ export default function DashboardScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: c.background }]}>
-      <LinearGradient
-        colors={[c.gradient.start, c.gradient.end]}
-        style={StyleSheet.absoluteFill}
+      <LinearGradient colors={[c.gradient.start, c.gradient.end]} style={StyleSheet.absoluteFill} />
+
+      <ScreenHeader
+        title="Dashboard"
+        subtitle="Welcome back"
+        onMenuPress={open}
+        rightAction={
+          <Pressable style={[styles.notifBtn, { backgroundColor: c.inputBg }]}>
+            <Ionicons name="notifications-outline" size={20} color={c.textSecondary} />
+          </Pressable>
+        }
       />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + webTop + 16, paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 120 }]}
       >
-        <Animated.View entering={FadeInDown.duration(400).delay(100)}>
-          <View style={styles.header}>
-            <View>
-              <Text style={[styles.greeting, { color: c.textSecondary }]}>Welcome back</Text>
-              <Text style={[styles.title, { color: c.text }]}>Dashboard</Text>
-            </View>
-            <Pressable style={[styles.notifBtn, { backgroundColor: c.inputBg }]}>
-              <Ionicons name="notifications-outline" size={20} color={c.textSecondary} />
-            </Pressable>
-          </View>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(400).delay(200)} style={styles.statsGrid}>
+        <Animated.View entering={FadeInDown.duration(400).delay(100)} style={styles.statsGrid}>
           <View style={styles.statsRow}>
             <StatCard title="Total Agents" value={stats.totalAgents} icon="cube-outline" gradientColors={["#6C63FF", "#8B83FF"]} />
             <View style={{ width: 12 }} />
@@ -70,7 +67,7 @@ export default function DashboardScreen() {
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(300)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(200)}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: c.text }]}>Quick Actions</Text>
           </View>
@@ -105,7 +102,7 @@ export default function DashboardScreen() {
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(350)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(250)}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: c.text }]}>Active Agents</Text>
             <Pressable onPress={() => router.push("/(tabs)/agents")}>
@@ -132,7 +129,7 @@ export default function DashboardScreen() {
           ))}
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(400)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(300)}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: c.text }]}>Recent Activity</Text>
           </View>
@@ -156,14 +153,6 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  greeting: { fontSize: 14, fontFamily: "Inter_400Regular" },
-  title: { fontSize: 28, fontFamily: "Inter_700Bold" },
   notifBtn: {
     width: 40, height: 40, borderRadius: 12,
     alignItems: "center", justifyContent: "center",
@@ -171,24 +160,15 @@ const styles = StyleSheet.create({
   statsGrid: { gap: 12, marginBottom: 28 },
   statsRow: { flexDirection: "row" },
   sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
+    flexDirection: "row", justifyContent: "space-between",
+    alignItems: "center", marginBottom: 12,
   },
   sectionTitle: { fontSize: 18, fontFamily: "Inter_600SemiBold" },
   seeAll: { fontSize: 14, fontFamily: "Inter_500Medium" },
-  actionsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 28,
-  },
+  actionsRow: { flexDirection: "row", gap: 10, marginBottom: 28 },
   actionBtn: {
-    flex: 1,
-    borderRadius: 14,
-    padding: 14,
-    alignItems: "center",
-    gap: 8,
+    flex: 1, borderRadius: 14, padding: 14,
+    alignItems: "center", gap: 8,
   },
   actionIcon: {
     width: 38, height: 38, borderRadius: 10,
@@ -196,11 +176,7 @@ const styles = StyleSheet.create({
   },
   actionText: { fontSize: 12, fontFamily: "Inter_500Medium" },
   agentRow: { marginBottom: 10 },
-  agentRowInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
+  agentRowInner: { flexDirection: "row", alignItems: "center", gap: 12 },
   miniAvatar: {
     width: 38, height: 38, borderRadius: 10,
     alignItems: "center", justifyContent: "center",
@@ -210,10 +186,8 @@ const styles = StyleSheet.create({
   agentRowName: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   agentRowModel: { fontSize: 12, fontFamily: "Inter_400Regular" },
   activityItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    gap: 12,
+    flexDirection: "row", alignItems: "center",
+    paddingVertical: 12, gap: 12,
   },
   activityIcon: {
     width: 34, height: 34, borderRadius: 10,

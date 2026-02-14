@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, Platform, Pressable, TextInput, Modal, Alert } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { useData } from "@/lib/data-context";
+import { useSidebar } from "@/lib/sidebar-context";
 import GlassCard from "@/components/GlassCard";
+import ScreenHeader from "@/components/ScreenHeader";
 
 const PROVIDERS = [
   { id: "openai" as const, name: "OpenAI", icon: "flash-outline" as const, color: "#00A67E" },
@@ -17,15 +18,14 @@ const PROVIDERS = [
 ];
 
 export default function ApiKeysScreen() {
-  const insets = useSafeAreaInsets();
   const c = Colors.dark;
   const { apiKeys, addApiKey, deleteApiKey, toggleApiKey } = useData();
+  const { open } = useSidebar();
   const [showModal, setShowModal] = useState(false);
   const [newProvider, setNewProvider] = useState<"openai" | "anthropic" | "google" | "custom">("openai");
   const [newKey, setNewKey] = useState("");
   const [newLabel, setNewLabel] = useState("");
   const [revealedKeys, setRevealedKeys] = useState<Set<string>>(new Set());
-  const webTop = Platform.OS === "web" ? 67 : 0;
 
   const toggleReveal = (id: string) => {
     setRevealedKeys((prev) => {
@@ -68,24 +68,25 @@ export default function ApiKeysScreen() {
     <View style={[styles.container, { backgroundColor: c.background }]}>
       <LinearGradient colors={[c.gradient.start, c.gradient.end]} style={StyleSheet.absoluteFill} />
 
+      <ScreenHeader
+        title="API Keys"
+        onMenuPress={open}
+        rightAction={
+          <Pressable
+            style={({ pressed }) => [styles.addBtn, { opacity: pressed ? 0.8 : 1 }]}
+            onPress={() => setShowModal(true)}
+          >
+            <LinearGradient colors={[c.primary, "#5A52E0"]} style={styles.addBtnGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+              <Ionicons name="add" size={20} color="#FFF" />
+            </LinearGradient>
+          </Pressable>
+        }
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + webTop + 16, paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 120 }]}
       >
-        <Animated.View entering={FadeInDown.duration(400).delay(100)}>
-          <View style={styles.header}>
-            <Text style={[styles.title, { color: c.text }]}>API Keys</Text>
-            <Pressable
-              style={({ pressed }) => [styles.addBtn, { opacity: pressed ? 0.8 : 1 }]}
-              onPress={() => setShowModal(true)}
-            >
-              <LinearGradient colors={[c.primary, "#5A52E0"]} style={styles.addBtnGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                <Ionicons name="add" size={20} color="#FFF" />
-              </LinearGradient>
-            </Pressable>
-          </View>
-        </Animated.View>
-
         <Text style={[styles.count, { color: c.textSecondary }]}>
           {apiKeys.length} key{apiKeys.length !== 1 ? "s" : ""} configured
         </Text>
@@ -93,7 +94,7 @@ export default function ApiKeysScreen() {
         {apiKeys.map((key, index) => {
           const provider = getProviderInfo(key.provider);
           return (
-            <Animated.View key={key.id} entering={FadeInDown.duration(300).delay(200 + index * 80)}>
+            <Animated.View key={key.id} entering={FadeInDown.duration(300).delay(100 + index * 80)}>
               <GlassCard style={styles.keyCard}>
                 <View style={styles.keyTop}>
                   <View style={[styles.providerIcon, { backgroundColor: provider.color + "20" }]}>
@@ -110,7 +111,7 @@ export default function ApiKeysScreen() {
                   style={[styles.keyValue, { backgroundColor: c.inputBg }]}
                   onPress={() => toggleReveal(key.id)}
                 >
-                  <Text style={[styles.keyText, { color: c.textSecondary, fontFamily: "Inter_400Regular" }]}>
+                  <Text style={[styles.keyText, { color: c.textSecondary }]}>
                     {revealedKeys.has(key.id) ? key.key : maskKey(key.key)}
                   </Text>
                   <Ionicons name={revealedKeys.has(key.id) ? "eye-off-outline" : "eye-outline"} size={16} color={c.textTertiary} />
@@ -217,11 +218,6 @@ export default function ApiKeysScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
-  header: {
-    flexDirection: "row", justifyContent: "space-between",
-    alignItems: "center", marginBottom: 8,
-  },
-  title: { fontSize: 28, fontFamily: "Inter_700Bold" },
   addBtn: { borderRadius: 12, overflow: "hidden" },
   addBtnGradient: {
     width: 40, height: 40, borderRadius: 12,
@@ -242,7 +238,7 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, marginBottom: 12,
   },
-  keyText: { fontSize: 13 },
+  keyText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   keyActions: { flexDirection: "row", gap: 8 },
   keyAction: {
     flexDirection: "row", alignItems: "center", gap: 6,

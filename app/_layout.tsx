@@ -9,6 +9,7 @@ import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_7
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { DataProvider, useData } from "@/lib/data-context";
+import { SidebarProvider } from "@/lib/sidebar-context";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,9 +19,7 @@ function AuthRedirect() {
 
   useEffect(() => {
     if (isLoading) return;
-
     const inAuthGroup = segments[0] === "login";
-
     if (!isLoggedIn && !inAuthGroup) {
       router.replace("/login");
     } else if (isLoggedIn && inAuthGroup) {
@@ -68,7 +67,9 @@ export default function RootLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <KeyboardProvider>
             <DataProvider>
-              <RootLayoutContent />
+              <SidebarProvider>
+                <RootLayoutContent />
+              </SidebarProvider>
             </DataProvider>
           </KeyboardProvider>
         </GestureHandlerRootView>

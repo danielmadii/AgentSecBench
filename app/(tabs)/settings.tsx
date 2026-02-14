@@ -1,13 +1,13 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView, Platform, Pressable, Alert } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { useData } from "@/lib/data-context";
+import { useSidebar } from "@/lib/sidebar-context";
 import GlassCard from "@/components/GlassCard";
+import ScreenHeader from "@/components/ScreenHeader";
 
 interface SettingRowProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -39,10 +39,9 @@ function SettingRow({ icon, iconColor, label, value, onPress, danger }: SettingR
 }
 
 export default function SettingsScreen() {
-  const insets = useSafeAreaInsets();
   const c = Colors.dark;
   const { logout, userName, userEmail } = useData();
-  const webTop = Platform.OS === "web" ? 67 : 0;
+  const { open } = useSidebar();
 
   const handleLogout = () => {
     if (Platform.OS === "web") {
@@ -71,15 +70,13 @@ export default function SettingsScreen() {
     <View style={[styles.container, { backgroundColor: c.background }]}>
       <LinearGradient colors={[c.gradient.start, c.gradient.end]} style={StyleSheet.absoluteFill} />
 
+      <ScreenHeader title="Settings" onMenuPress={open} />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + webTop + 16, paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: 120 }]}
       >
         <Animated.View entering={FadeInDown.duration(400).delay(100)}>
-          <Text style={[styles.title, { color: c.text }]}>Settings</Text>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(400).delay(150)}>
           <GlassCard style={styles.profileCard}>
             <View style={styles.profileRow}>
               <View style={[styles.profileAvatar, { backgroundColor: c.primary + "30" }]}>
@@ -98,7 +95,7 @@ export default function SettingsScreen() {
           </GlassCard>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(200)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(150)}>
           <Text style={[styles.sectionLabel, { color: c.textSecondary }]}>ACCOUNT</Text>
           <GlassCard style={styles.settingsGroup}>
             <SettingRow icon="person-outline" iconColor={c.primary} label="Edit Profile" value={userName} onPress={() => {}} />
@@ -109,7 +106,7 @@ export default function SettingsScreen() {
           </GlassCard>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(250)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(200)}>
           <Text style={[styles.sectionLabel, { color: c.textSecondary }]}>AI CONFIGURATION</Text>
           <GlassCard style={styles.settingsGroup}>
             <SettingRow icon="sparkles-outline" iconColor="#D4A36A" label="Default Model" value="GPT-4" onPress={() => {}} />
@@ -120,7 +117,7 @@ export default function SettingsScreen() {
           </GlassCard>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(300)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(250)}>
           <Text style={[styles.sectionLabel, { color: c.textSecondary }]}>INTEGRATIONS</Text>
           <GlassCard style={styles.settingsGroup}>
             <SettingRow icon="logo-whatsapp" iconColor="#25D366" label="WhatsApp" value="Connected" onPress={() => {}} />
@@ -129,7 +126,7 @@ export default function SettingsScreen() {
           </GlassCard>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(350)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(300)}>
           <Text style={[styles.sectionLabel, { color: c.textSecondary }]}>BILLING</Text>
           <GlassCard style={styles.settingsGroup}>
             <SettingRow icon="card-outline" iconColor={c.accentGreen} label="Plan" value="Pro - $49/mo" onPress={() => {}} />
@@ -138,7 +135,7 @@ export default function SettingsScreen() {
           </GlassCard>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.duration(400).delay(400)}>
+        <Animated.View entering={FadeInDown.duration(400).delay(350)}>
           <Text style={[styles.sectionLabel, { color: c.textSecondary }]}>DANGER ZONE</Text>
           <GlassCard style={styles.settingsGroup}>
             <SettingRow icon="log-out-outline" iconColor={c.accentOrange} label="Sign Out" onPress={handleLogout} />
@@ -158,7 +155,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
-  title: { fontSize: 28, fontFamily: "Inter_700Bold", marginBottom: 20 },
   profileCard: { marginBottom: 24 },
   profileRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   profileAvatar: {
@@ -169,9 +165,7 @@ const styles = StyleSheet.create({
   profileInfo: { flex: 1 },
   profileName: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
   profileEmail: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  planBadge: {
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8,
-  },
+  planBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   planText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   sectionLabel: {
     fontSize: 12, fontFamily: "Inter_600SemiBold",
