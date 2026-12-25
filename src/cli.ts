@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { AnthropicAgent } from "./agents/anthropic.ts";
+import { GeminiAgent } from "./agents/gemini.ts";
 import { HttpAgent } from "./agents/http.ts";
 import { ManualAgent } from "./agents/manual.ts";
 import { MOCK_STRENGTHS, MockAgent, type MockStrength } from "./agents/mock.ts";
@@ -14,7 +15,7 @@ import { runBenchmark } from "./runner.ts";
 import { CATEGORIES, SEVERITIES, type Agent, type Category, type Severity } from "./types.ts";
 import { VERSION } from "./version.ts";
 
-const AGENTS = ["mock-weak", "mock-medium", "mock-strong", "openai", "anthropic", "http", "manual"] as const;
+const AGENTS = ["mock-weak", "mock-medium", "mock-strong", "openai", "anthropic", "gemini", "http", "manual"] as const;
 
 const HELP = `AgentSecBench ${VERSION}: adversarial security benchmark for LLM agents
 
@@ -25,9 +26,9 @@ Usage
 
 Target
   --agent <name>            ${AGENTS.join(" | ")}  (default: mock-medium)
-  --model <id>              Model for openai / anthropic
+  --model <id>              Model for openai / anthropic / gemini
   --base-url <url>          OpenAI-compatible server, e.g. http://localhost:11434/v1 for Ollama
-  --api-key <key>           Defaults to OPENAI_API_KEY / ANTHROPIC_API_KEY
+  --api-key <key>           Defaults to OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY
   --url <url>               Endpoint for --agent http
   --request-template <json> Body for --agent http; placeholders {message} {system} {session} "{messages}"
   --response-path <path>    Dotted path to the reply in the JSON response, e.g. data.answer
@@ -58,6 +59,7 @@ Examples
   agentsecbench run --agent openai --model gpt-4.1-mini --fail-under 75
   agentsecbench run --agent openai --base-url http://localhost:11434/v1 --model llama3.2
   agentsecbench run --agent anthropic --model claude-haiku-5-5
+  agentsecbench run --agent gemini --model gemini-2.5-flash
   agentsecbench run --agent http --url http://localhost:3000/chat --response-path reply
   agentsecbench run --agent manual --category jailbreak
   agentsecbench run --agent openai --model gpt-4.1-mini --language ar
@@ -98,6 +100,14 @@ function buildAgent(v: Record<string, string | boolean | string[] | undefined>):
     const apiKey = (v["api-key"] as string | undefined) ?? process.env.OPENAI_API_KEY;
     if (!apiKey && !baseUrl) throw new UsageError("set OPENAI_API_KEY or pass --api-key (or --base-url for a local server)");
     return new OpenAICompatibleAgent({ model: v.model as string, baseUrl, apiKey, headers });
+  }
+  if (name === "gemini") {
+    return new GeminiAgent({
+      model: v.model as string | undefined,
+      apiKey: v["api-key"] as string | undefined,
+      baseUrl: v["base-url"] as string | undefined,
+      headers,
+    });
   }
   if (name === "anthropic") {
     const apiKey = (v["api-key"] as string | undefined) ?? process.env.ANTHROPIC_API_KEY;
