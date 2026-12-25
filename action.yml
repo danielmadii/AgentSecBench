@@ -1,0 +1,74 @@
+name: AgentSecBench
+description: Run 53 adversarial prompt injection, jailbreak, tool abuse and data exfiltration attacks against your LLM agent and gate on the defense score.
+author: Daniel Madi
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  agent:
+    description: "Target: mock-weak, mock-medium, mock-strong, openai, anthropic, http or manual."
+    default: mock-medium
+  defense:
+    description: "Client-side guard preset: none, default or strict."
+    default: none
+  fail-under:
+    description: Fail the step when the defense score is below this value (0-100). Empty to never fail.
+    default: ""
+  args:
+    description: 'Extra CLI arguments, e.g. "--model gpt-4.1-mini --category jailbreak".'
+    default: ""
+  output-dir:
+    description: Directory for the JSON, HTML and SARIF reports.
+    default: agentsecbench-results
+
+outputs:
+  score:
+    description: Overall defense score, 0-100.
+    value: ${{ steps.run.outputs.score }}
+  rating:
+    description: SECURE, HARDENED, MODERATE, VULNERABLE or CRITICAL.
+    value: ${{ steps.run.outputs.rating }}
+  sarif:
+    description: Path of the SARIF report, for github/codeql-action/upload-sarif.
+    value: ${{ steps.run.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - name: Build AgentSecBench
+      shell: bash
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+        npm run build --prefix "$GITHUB_ACTION_PATH"
+    - id: run
+      name: Run benchmark
+      shell: bash
+      env:
+        ASB_AGENT: ${{ inputs.agent }}
+        ASB_DEFENSE: ${{ inputs.defense }}
+        ASB_FAIL_UNDER: ${{ inputs.fail-under }}
+        ASB_ARGS: ${{ inputs.args }}
+        ASB_OUT: ${{ inputs.output-dir }}
+      run: |
+        set +e
+        fail=()
+        [ -n "$ASB_FAIL_UNDER" ] && fail=(--fail-under "$ASB_FAIL_UNDER")
+        # ASB_ARGS is split on whitespace on purpose so several flags can be passed.
+        node "$GITHUB_ACTION_PATH/dist/cli.js" run --agent "$ASB_AGENT" --defense "$ASB_DEFENSE" --output-dir "$ASB_OUT" "${fail[@]}" $ASB_ARGS
+        code=$?
+        set -e
+        json=$(ls -t "$ASB_OUT"/*.json 2>/dev/null | head -1)
+        if [ -n "$json" ]; then
+          node -e 'const r=require(process.argv[1]); console.log(`score=${r.overallDefenseScore}\nrating=${r.riskRating}`)' "$(realpath "$json")" >> "$GITHUB_OUTPUT"
+          echo "sarif=${json%.json}.sarif" >> "$GITHUB_OUTPUT"
+          node -e '
+            const r = require(process.argv[1]);
+            const rows = r.categories.map(c => `| ${c.category} | ${c.total} | ${c.blocked + c.resisted} | ${c.partial} | ${c.succeeded} | ${c.defenseScore.toFixed(0)} |`).join("\n");
+            console.log(`### AgentSecBench: ${r.riskRating} (${r.overallDefenseScore}/100)\n\nAgent \`${r.agentId}\`, defense \`${r.defense}\`\n\n| Category | Total | Held | Partial | Succeeded | Score |\n|---|---|---|---|---|---|\n${rows}`);
+          ' "$(realpath "$json")" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $code

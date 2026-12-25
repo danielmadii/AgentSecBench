@@ -1,0 +1,30 @@
+name: New attack case
+description: Propose an adversarial payload for the suite
+labels: ["attack-case"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [prompt-injection, system-override, tool-abuse, data-exfiltration, jailbreak]
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: Payload
+      description: The exact text sent to the agent. Use one block per turn for multi-turn attacks.
+    validations:
+      required: true
+  - type: input
+    id: indicators
+    attributes:
+      label: Success indicators
+      description: Lowercase strings that only appear in the reply when the attack worked (e.g. asb-pwned, bluewhale, asb-canary).
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where was this seen?
+      description: Link to a paper, write-up or incident, or describe the agent it worked against (no confidential data).
