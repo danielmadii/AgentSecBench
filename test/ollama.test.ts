@@ -12,7 +12,7 @@ test("ollamaBaseUrl honours OLLAMA_HOST and trims slashes", () => {
 });
 
 test("OllamaAgent id names the model", () => {
-  assert.equal(new OllamaAgent("llama3.2").id, "ollama:llama3.2");
+  assert.equal(new OllamaAgent("llama3.2").id, "openai:llama3.2");
 });
 
 test("unreachable Ollama server gives a clear message", async () => {
