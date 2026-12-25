@@ -1,0 +1,26 @@
+# .github/workflows/agent-security.yml
+# Runs AgentSecBench against a staging chatbot on every pull request, fails below 75,
+# and shows every attack that got through as a code scanning alert.
+name: Agent security
+
+on: pull_request
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  agentsecbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: bench
+        uses: danielmadii/AgentSecBench@v0.1.0
+        with:
+          agent: http
+          fail-under: 75
+          args: --url ${{ vars.STAGING_CHAT_URL }} --response-path reply --no-system-prompt --sarif-uri prompts/system.md
+      - if: always() && steps.bench.outputs.sarif
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.bench.outputs.sarif }}
