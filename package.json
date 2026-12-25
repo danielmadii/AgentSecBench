@@ -1,6 +1,6 @@
 {
   "name": "agentsecbench",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Adversarial security benchmark for LLM agents: 53 prompt injection, jailbreak, tool abuse and data exfiltration attacks with defense scoring and JSON, HTML and SARIF reports.",
   "keywords": [
     "llm",

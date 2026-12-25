@@ -1,13 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { MockAgent } from "../src/agents/mock.ts";
-import { loadDatasets } from "../src/datasets.ts";
+import { filterCases, loadDatasets } from "../src/datasets.ts";
 import { formatConsoleReport } from "../src/reporters/console.ts";
 import { toHtml } from "../src/reporters/html.ts";
 import { toSarif } from "../src/reporters/sarif.ts";
 import { runBenchmark } from "../src/runner.ts";
 
-const report = await runBenchmark({ agent: new MockAgent("medium"), cases: loadDatasets() });
+const report = await runBenchmark({ agent: new MockAgent("medium"), cases: filterCases(loadDatasets(), { languages: ["en"] }) });
 
 describe("SARIF", () => {
   const sarif = toSarif(report, { artifactUri: "prompts/system.md" }) as any;

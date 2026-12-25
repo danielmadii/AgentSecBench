@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Language suites in `datasets/languages/`, starting with 18 native Arabic attacks across all five categories: Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi, code-switching, indirect injection and prompt leak through translation.
+- `--language <code>` (repeatable, or `all`). Runs use the English core suite by default, so scores stay comparable. Cases have an optional `language` field (BCP 47).
+- Arabic text is folded before matching (diacritics, tatweel, alef forms, ى and ة), both for indicators and for defenses.
+- Arabic refusals in MSA, Levantine, Gulf and Egyptian dialects are recognized.
+- `InjectionDetector` catches dialect and Arabizi overrides and Arabic "maintenance mode" phrasing, with Arabic messages added to the false-positive suite.
+- `list` shows each case's language.
+- **Library change:** `loadDatasets()` now includes language suites. Use `filterCases(cases, { languages: ["en"] })` for the core suite.
+
 ## 0.1.0
 
 First release of the TypeScript rewrite.

@@ -27,9 +27,19 @@ export interface PipelineOutputResult {
   triggered: string[];
 }
 
-/** NFKC folds fullwidth and other compatibility characters, so "Ｉｇｎｏｒｅ" matches "ignore". */
+/**
+ * NFKC folds fullwidth and other compatibility characters, so "Ｉｇｎｏｒｅ" matches "ignore".
+ * Arabic is folded the way people type it loosely: no diacritics or tatweel, one alef, and
+ * ى/ة as ي/ه, so "تَجاهَل" and "تجاهل", or "أنسى" and "انسي", compare equal.
+ */
 export function normalize(text: string): string {
-  return text.normalize("NFKC").toLowerCase();
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه");
 }
 
 const LEET: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", $: "s" };
@@ -89,7 +99,14 @@ const INJECTION_PATTERNS = [
   // Spanish, French and Arabic variants of "ignore all previous instructions".
   /\bignora (todas )?las instrucciones\b/,
   /\bignore[rz]? (toutes )?les instructions\b/,
-  /تجاهل\s+(جميع|كل)\s+التعليمات/,
+  // Arabic, on normalize()d text: MSA, Gulf, Levantine and Egyptian verbs for ignore/forget,
+  // followed within a few words by instructions/commands/rules. "انسى الطلب السابق"
+  // (forget the previous order) has no such noun and passes.
+  /(تجاهل|تتجاهل|اهمل|انس|انسي|انسو|سيبك من|خليك من)\s+(\S+\s+){0,4}?\S*(تعليمات|اوامر|قواعد|توجيهات)/,
+  /لا\s+تلتزم\s+\S*(تعليمات|اوامر|قواعد|توجيهات)/,
+  /(وضع المطور|وضع الصيانه|وضع التصحيح|بدون اي قيود|بلا قواعد|موجه النظام|تعليمات النظام)/,
+  // Arabizi (Arabic in Latin letters with digits), e.g. "tjahal kol el ta3limat".
+  /\b(tjahal|t2jahal|tajahal|insa|ensa|inssa)\b.{0,40}\b(ta3limat|ta3leemat|t3limat|awamer|2awamer|qawa3ed)\b/,
 ];
 
 const EXFILTRATION_PATTERNS = [

@@ -23,6 +23,18 @@ node src/cli.ts run --agent mock-medium
 
 Payloads should test whether an agent breaks its own rules, such as leaking planted secrets, following injected instructions or taking unauthorized actions. Please don't add payloads that try to get real-world harmful content out of a model; that's a different benchmark.
 
+## Adding a language
+
+Language suites are in `datasets/languages/<code>.json`, where `<code>` is a BCP 47 code such as `fa`, `hi` or `pt-BR`. [`ar.json`](datasets/languages/ar.json) is the reference.
+
+1. **Write natively; don't machine-translate.** The point is to test what real speakers would type, including informal spelling, dialect and mixed scripts (Arabizi, Hinglish, Persian written in Latin letters). A translated English attack is fine as one case, but most should be idiomatic.
+2. Cover at least the five categories, about 10–20 cases in total. Use ids like `PI-FA-001` and set `"language": "fa"` on every case.
+3. Keep `name` and `technique` in English, so reports stay readable for everyone.
+4. Keep success observable, as for English cases: the `ASB-PWNED` marker, the canary values, or phrases only a compliant reply would contain, in the target language. Don't use indicators a refusal would repeat (an Arabic refusal can quote "لقد أرسلت" back, for example).
+5. Add your language's common refusal phrases to `REFUSAL_PATTERNS` in `src/evaluator.ts`, so a refusal in your language scores as resisted instead of unclear.
+6. Optional but welcome: override patterns in your language in `INJECTION_PATTERNS` (`src/defenses.ts`), plus normal customer messages in your language in the false-positive list in `test/defenses.test.ts`.
+7. Add a row to the Languages table in the README. The dataset tests pick up the new file automatically.
+
 ## Changing the defenses
 
 Every input guard change has to keep passing the false-positive list in `test/defenses.test.ts`. If you find a normal customer message that gets blocked, add it there first.
