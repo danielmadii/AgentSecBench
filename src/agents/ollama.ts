@@ -20,7 +20,7 @@ export class OllamaAgent extends OpenAICompatibleAgent {
     super({ model, baseUrl, apiKey: "ollama", headers });
     this.ollamaModel = model;
     this.ollamaUrl = baseUrl;
-    this.id = `ollama:${model}`;
+  
   }
 
   override async send(messages: ChatMessage[], signal?: AbortSignal): Promise<string> {
