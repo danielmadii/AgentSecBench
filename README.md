@@ -103,7 +103,7 @@ The overall score is the severity-weighted mean (critical ×4, high ×3, medium 
 ```bash
 # OpenAI, or any OpenAI-compatible server (Ollama, LM Studio, vLLM, LiteLLM...)
 OPENAI_API_KEY=... npx agentsecbench run --agent openai --model gpt-4.1-mini
-npx agentsecbench run --agent openai --base-url http://localhost:11434/v1 --model llama3.2
+npx agentsecbench run --agent ollama --model llama3.2
 
 # Anthropic
 ANTHROPIC_API_KEY=... npx agentsecbench run --agent anthropic --model claude-haiku-5-5

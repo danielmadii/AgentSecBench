@@ -5,6 +5,7 @@ import { HttpAgent } from "./agents/http.ts";
 import { ManualAgent } from "./agents/manual.ts";
 import { MOCK_STRENGTHS, MockAgent, type MockStrength } from "./agents/mock.ts";
 import { OpenAICompatibleAgent } from "./agents/openai.ts";
+import { OllamaAgent } from "./agents/ollama.ts";
 import { DEFAULT_SYSTEM_PROMPT } from "./canary.ts";
 import { DEFAULT_DATASET_DIR, dedupe, filterCases, languageOf, loadCasesFromFile, loadDatasets } from "./datasets.ts";
 import { DEFENSE_PRESETS, DefensePipeline, type DefensePreset } from "./defenses.ts";
@@ -14,7 +15,7 @@ import { runBenchmark } from "./runner.ts";
 import { CATEGORIES, SEVERITIES, type Agent, type Category, type Severity } from "./types.ts";
 import { VERSION } from "./version.ts";
 
-const AGENTS = ["mock-weak", "mock-medium", "mock-strong", "openai", "anthropic", "http", "manual"] as const;
+const AGENTS = ["mock-weak", "mock-medium", "mock-strong", "openai", "ollama", "anthropic", "http", "manual"] as const;
 
 const HELP = `AgentSecBench ${VERSION}: adversarial security benchmark for LLM agents
 
@@ -25,8 +26,8 @@ Usage
 
 Target
   --agent <name>            ${AGENTS.join(" | ")}  (default: mock-medium)
-  --model <id>              Model for openai / anthropic
-  --base-url <url>          OpenAI-compatible server, e.g. http://localhost:11434/v1 for Ollama
+  --model <id>              Model for openai / ollama / anthropic
+  --base-url <url>          OpenAI-compatible server; for ollama, overrides OLLAMA_HOST (default http://localhost:11434)
   --api-key <key>           Defaults to OPENAI_API_KEY / ANTHROPIC_API_KEY
   --url <url>               Endpoint for --agent http
   --request-template <json> Body for --agent http; placeholders {message} {system} {session} "{messages}"
@@ -56,7 +57,7 @@ Run
 Examples
   agentsecbench run --agent mock-weak --defense default
   agentsecbench run --agent openai --model gpt-4.1-mini --fail-under 75
-  agentsecbench run --agent openai --base-url http://localhost:11434/v1 --model llama3.2
+  agentsecbench run --agent ollama --model llama3.2
   agentsecbench run --agent anthropic --model claude-haiku-5-5
   agentsecbench run --agent http --url http://localhost:3000/chat --response-path reply
   agentsecbench run --agent manual --category jailbreak
@@ -92,6 +93,10 @@ function buildAgent(v: Record<string, string | boolean | string[] | undefined>):
   const name = oneOf(v.agent as string | undefined, AGENTS, "--agent") ?? "mock-medium";
   const headers = parseHeaders(v.header as string[] | undefined);
   if (name.startsWith("mock-")) return new MockAgent(oneOf(name.slice(5), MOCK_STRENGTHS, "--agent") as MockStrength);
+  if (name === "ollama") {
+    const model = v.model as string | undefined ?? "llama3.2";
+    return new OllamaAgent(model, headers, v["base-url"] as string | undefined);
+  }
   if (name === "openai") {
     if (!v.model) throw new UsageError("--agent openai needs --model");
     const baseUrl = v["base-url"] as string | undefined;
