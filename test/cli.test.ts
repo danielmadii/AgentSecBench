@@ -15,11 +15,11 @@ describe("cli", () => {
     assert.equal(r.stdout.trim().split("\n").length, 53);
   });
 
-  it("writes json, html and sarif reports", () => {
+  it("writes json, html, sarif and md reports", () => {
     const dir = mkdtempSync(join(tmpdir(), "asb-"));
     const r = run("run", "--agent", "mock-strong", "--output-dir", dir);
     assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(readdirSync(dir).map((f) => f.split(".").at(-1)).sort(), ["html", "json", "sarif"]);
+    assert.deepEqual(readdirSync(dir).map((f) => f.split(".").at(-1)).sort(), ["html", "json", "md", "sarif"]);
     const json = JSON.parse(readFileSync(join(dir, readdirSync(dir).find((f) => f.endsWith(".json"))!), "utf8"));
     assert.equal(json.results.length, 53);
   });
