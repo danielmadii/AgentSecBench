@@ -1,0 +1,55 @@
+{
+  "name": "agentsecbench",
+  "version": "0.1.0",
+  "description": "Adversarial security benchmark for LLM agents: 53 prompt injection, jailbreak, tool abuse and data exfiltration attacks with defense scoring and JSON, HTML and SARIF reports.",
+  "keywords": [
+    "llm",
+    "llm-security",
+    "prompt-injection",
+    "jailbreak",
+    "red-team",
+    "ai-agents",
+    "owasp",
+    "sarif",
+    "benchmark"
+  ],
+  "homepage": "https://github.com/danielmadii/AgentSecBench#readme",
+  "bugs": "https://github.com/danielmadii/AgentSecBench/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danielmadii/AgentSecBench.git"
+  },
+  "license": "MIT",
+  "author": "Daniel Madi (https://github.com/danielmadii)",
+  "type": "module",
+  "bin": {
+    "agentsecbench": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "datasets"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "bench": "node src/cli.ts run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3"
+  }
+}
