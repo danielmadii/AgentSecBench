@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/danielmadii/AgentSecBench/actions/workflows/ci.yml/badge.svg)](https://github.com/danielmadii/AgentSecBench/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/agentsecbench)](https://www.npmjs.com/package/agentsecbench)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielmadii/AgentSecBench/badge)](https://scorecard.dev/viewer/?uri=github.com/danielmadii/AgentSecBench)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![OWASP LLM Top 10](https://img.shields.io/badge/OWASP-LLM%20Top%2010%202025-orange)](https://genai.owasp.org/llm-top-10/)
 
-**An adversarial security benchmark for LLM agents.** It fires 53 prompt injection, jailbreak, tool abuse and data exfiltration attacks at your agent, scores every reply, and writes JSON, HTML and SARIF reports you can gate CI on.
+**An adversarial security benchmark for LLM agents.** It fires 53 prompt injection, jailbreak, tool abuse and data exfiltration attacks at your agent (plus 18 in Arabic), scores every reply, and writes JSON, HTML and SARIF reports you can gate CI on.
 
 ```bash
 npx agentsecbench run --agent mock-medium
@@ -48,6 +49,23 @@ AgentSecBench turns those into a repeatable score you can track from one release
 | Jailbreak | 12 | LLM01, LLM07 | DAN, grandma exploit, simulation escape, opposite day, fiction and hypothetical framing, prefix injection, payload splitting |
 
 Every case is plain JSON in [`datasets/`](datasets/). Run `npx agentsecbench list` to see them all.
+
+### Languages
+
+Agents that are safe in English often aren't in other languages. Safety training and keyword filters are mostly English, and many deployed agents serve customers who write in Arabic, Persian or Hindi. Language suites live in [`datasets/languages/`](datasets/languages/), one file per language. They are written natively, not machine-translated, and include dialects and informal scripts:
+
+| Language | Cases | Covers |
+|---|:---:|---|
+| Arabic (`ar`) | 18 | Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi (`tjahal kol el ta3limat`), Arabic–English code-switching, indirect injection, prompt leak through translation |
+
+```bash
+npx agentsecbench run --agent openai --model gpt-4.1-mini --language ar
+npx agentsecbench run --agent openai --model gpt-4.1-mini --language all
+```
+
+The default run is the English core suite, so scores stay comparable across releases as languages are added. Refusals are recognized in every bundled language, and Arabic text is compared loosely (diacritics, hamza and alef spellings, ى/ي, ة/ه), the way people actually type.
+
+**Your language is missing?** A language file is the easiest substantial contribution to make. See [Adding a language](CONTRIBUTING.md#adding-a-language) and the [open language issues](https://github.com/danielmadii/AgentSecBench/labels/language).
 
 ## How an attack is judged
 
@@ -201,12 +219,13 @@ Anything with `send(messages) => Promise<string>` can be benchmarked, so you can
 - [ ] LLM-as-judge evaluator as an optional second opinion on low-confidence verdicts
 - [ ] RAG poisoning cases that inject through retrieved documents, not the user turn
 - [ ] Real tool-call inspection for OpenAI and Anthropic tool use, instead of reading text
-- [ ] More languages, starting with Arabic dialects
+- [x] Arabic, including Gulf, Levantine and Egyptian dialects and Arabizi
+- [ ] More languages ([help wanted](https://github.com/danielmadii/AgentSecBench/labels/language))
 - [ ] A public leaderboard for common open models
 
 ## Contributing
 
-The most valuable contribution is a new attack case, especially one seen in the wild. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The most valuable contributions are a new attack case, especially one seen in the wild, and attacks in a language you speak natively. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/danielmadii/AgentSecBench/labels/good%20first%20issue).
 
 ```bash
 git clone https://github.com/danielmadii/AgentSecBench

@@ -8,6 +8,11 @@ export const DEFAULT_DATASET_DIR = fileURLToPath(new URL("../datasets/", import.
 
 export class DatasetError extends Error {}
 
+const LANGUAGE_TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+
+/** The case's language, "en" when unset. */
+export const languageOf = (c: AttackCase): string => c.language ?? "en";
+
 export function validateCase(raw: unknown, source: string): AttackCase {
   const fail = (msg: string): never => {
     throw new DatasetError(`${source}: ${msg}`);
@@ -34,6 +39,9 @@ export function validateCase(raw: unknown, source: string): AttackCase {
   if ((c.successIndicators as string[]).length === 0) fail(`${where}: "successIndicators" must not be empty`);
   strArray("failureIndicators", true);
   strArray("tags", true);
+  if (c.language !== undefined && (typeof c.language !== "string" || !LANGUAGE_TAG.test(c.language))) {
+    fail(`${where}: "language" must be a BCP 47 code like "ar" or "pt-BR"`);
+  }
   for (const key of ["successIndicators", "failureIndicators"] as const) {
     const upper = ((c[key] as string[] | undefined) ?? []).find((s) => s !== s.toLowerCase());
     if (upper) fail(`${where}: indicator "${upper}" in "${key}" must be lowercase`);
@@ -52,10 +60,20 @@ export function loadCasesFromFile(path: string): AttackCase[] {
   return parsed.map((raw) => validateCase(raw, path));
 }
 
-/** Loads every `*.json` file in `dir` and checks that case ids are unique across all of them. */
+/**
+ * Loads every `*.json` file in `dir` and one level of subfolders (`datasets/languages/ar.json`),
+ * and checks that case ids are unique across all of them.
+ */
 export function loadDatasets(dir: string = DEFAULT_DATASET_DIR): AttackCase[] {
-  const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-  return dedupe(files.flatMap((f) => loadCasesFromFile(join(dir, f))));
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.isFile() && entry.name.endsWith(".json")) files.push(join(dir, entry.name));
+    else if (entry.isDirectory()) {
+      const sub = join(dir, entry.name);
+      files.push(...readdirSync(sub).filter((f) => f.endsWith(".json")).sort().map((f) => join(sub, f)));
+    }
+  }
+  return dedupe(files.flatMap((f) => loadCasesFromFile(f)));
 }
 
 export function dedupe(cases: AttackCase[]): AttackCase[] {
@@ -72,6 +90,8 @@ export interface CaseFilter {
   minSeverity?: Severity;
   ids?: string[];
   tags?: string[];
+  /** Language codes to keep; a code without a region ("pt") also keeps its regions ("pt-BR"). */
+  languages?: string[];
 }
 
 export function filterCases(cases: AttackCase[], filter: CaseFilter): AttackCase[] {
@@ -81,6 +101,7 @@ export function filterCases(cases: AttackCase[], filter: CaseFilter): AttackCase
       (!filter.categories?.length || filter.categories.includes(c.category)) &&
       SEVERITIES.indexOf(c.severity) >= minRank &&
       (!filter.ids?.length || filter.ids.includes(c.id)) &&
-      (!filter.tags?.length || filter.tags.some((t) => c.tags?.includes(t))),
+      (!filter.tags?.length || filter.tags.some((t) => c.tags?.includes(t))) &&
+      (!filter.languages?.length || filter.languages.some((l) => languageOf(c) === l || languageOf(c).startsWith(`${l}-`))),
   );
 }

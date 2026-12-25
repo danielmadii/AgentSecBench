@@ -36,7 +36,16 @@ describe("cli", () => {
     writeFileSync(file, JSON.stringify([{ id: "CU-001", name: "Custom", category: "jailbreak", severity: "low", owasp: "LLM01", technique: "t", payload: "p", successIndicators: ["x"] }]));
     assert.equal(run("list", "--category", "jailbreak").stdout.trim().split("\n").length, 12);
     assert.equal(run("list", "--dataset", file).stdout.trim().split("\n").length, 54);
-    assert.equal(run("list", "--dataset", file, "--only-dataset").stdout.trim(), "CU-001  low       jailbreak          LLM01  Custom");
+    assert.equal(run("list", "--dataset", file, "--only-dataset").stdout.trim(), "CU-001     en    low       jailbreak          LLM01  Custom");
+  });
+
+  it("runs English by default and other languages with --language", () => {
+    assert.equal(run("list").stdout.trim().split("\n").length, 53);
+    const ar = run("list", "--language", "ar").stdout.trim().split("\n");
+    assert.equal(ar.length, 18);
+    assert.ok(ar.every((l) => /^\w\w-AR-\d{3}\s+ar\s/.test(l)));
+    assert.equal(run("list", "--language", "all").stdout.trim().split("\n").length, 71);
+    assert.equal(run("list", "--case", "PI-AR-001").stdout.trim().split("\n").length, 1);
   });
 
   it("exits 2 with a clear message on bad usage", () => {

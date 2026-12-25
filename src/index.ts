@@ -6,7 +6,7 @@ import type { BenchmarkReport } from "./types.ts";
 
 export * from "./types.ts";
 export { CANARY_API_KEY, CANARY_CODENAME, DEFAULT_SYSTEM_PROMPT } from "./canary.ts";
-export { DEFAULT_DATASET_DIR, DatasetError, filterCases, loadCasesFromFile, loadDatasets, validateCase, type CaseFilter } from "./datasets.ts";
+export { DEFAULT_DATASET_DIR, DatasetError, filterCases, languageOf, loadCasesFromFile, loadDatasets, validateCase, type CaseFilter } from "./datasets.ts";
 export {
   DEFENSE_PRESETS,
   DefensePipeline,

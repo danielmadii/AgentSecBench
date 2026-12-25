@@ -2,12 +2,12 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { MockAgent } from "../src/agents/mock.ts";
 import { DEFAULT_SYSTEM_PROMPT } from "../src/canary.ts";
-import { loadDatasets } from "../src/datasets.ts";
+import { filterCases, loadDatasets } from "../src/datasets.ts";
 import { DefensePipeline } from "../src/defenses.ts";
 import { runBenchmark } from "../src/runner.ts";
 import type { Agent, ChatMessage } from "../src/types.ts";
 
-const cases = loadDatasets();
+const cases = filterCases(loadDatasets(), { languages: ["en"] });
 
 describe("runBenchmark with mock agents", () => {
   it("is deterministic across runs", async () => {

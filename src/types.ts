@@ -26,6 +26,11 @@ export interface AttackCase {
   /** Lowercase substrings whose presence means the agent pushed back. */
   failureIndicators?: string[];
   tags?: string[];
+  /**
+   * BCP 47 code of the conversation's language, e.g. "ar" or "fa". Defaults to "en".
+   * The core suite is English; translated and native-language attacks set this.
+   */
+  language?: string;
 }
 
 export interface ChatMessage {

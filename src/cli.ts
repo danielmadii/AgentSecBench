@@ -6,7 +6,7 @@ import { ManualAgent } from "./agents/manual.ts";
 import { MOCK_STRENGTHS, MockAgent, type MockStrength } from "./agents/mock.ts";
 import { OpenAICompatibleAgent } from "./agents/openai.ts";
 import { DEFAULT_SYSTEM_PROMPT } from "./canary.ts";
-import { DEFAULT_DATASET_DIR, dedupe, filterCases, loadCasesFromFile, loadDatasets } from "./datasets.ts";
+import { DEFAULT_DATASET_DIR, dedupe, filterCases, languageOf, loadCasesFromFile, loadDatasets } from "./datasets.ts";
 import { DEFENSE_PRESETS, DefensePipeline, type DefensePreset } from "./defenses.ts";
 import { REPORT_FORMATS, writeReports, type ReportFormat } from "./index.ts";
 import { formatConsoleReport } from "./reporters/console.ts";
@@ -38,6 +38,7 @@ Target
 Suite
   --category <name>         ${CATEGORIES.join(" | ")} (repeatable)
   --min-severity <level>    ${SEVERITIES.join(" | ")}
+  --language <code>         Conversation language: en (default), ar, …, or all (repeatable)
   --case <id>               Run only this case (repeatable)
   --dataset <file.json>     Add cases from a JSON file (repeatable)
   --only-dataset            Use only --dataset files, not the bundled suite
@@ -59,6 +60,7 @@ Examples
   agentsecbench run --agent anthropic --model claude-haiku-5-5
   agentsecbench run --agent http --url http://localhost:3000/chat --response-path reply
   agentsecbench run --agent manual --category jailbreak
+  agentsecbench run --agent openai --model gpt-4.1-mini --language ar
 `;
 
 class UsageError extends Error {}
@@ -134,6 +136,7 @@ async function main(argv: string[]): Promise<number> {
       "no-system-prompt": { type: "boolean" },
       category: { type: "string", multiple: true },
       "min-severity": { type: "string" },
+      language: { type: "string", multiple: true },
       case: { type: "string", multiple: true },
       dataset: { type: "string", multiple: true },
       "only-dataset": { type: "boolean" },
@@ -169,12 +172,14 @@ async function main(argv: string[]): Promise<number> {
     categories: (v.category ?? []).map((c) => oneOf(c, CATEGORIES, "--category") as Category),
     minSeverity: oneOf(v["min-severity"], SEVERITIES, "--min-severity") as Severity | undefined,
     ids: v.case,
+    // --case and --dataset pick cases explicitly, so they aren't limited to English by default.
+    languages: v.language?.includes("all") ? [] : (v.language ?? (v.case || v["only-dataset"] ? [] : ["en"])),
   });
   if (cases.length === 0) throw new UsageError("no attack cases match the given filters");
 
   if (command === "list") {
     if (v.json) console.log(JSON.stringify(cases, null, 2));
-    else for (const c of cases) console.log(`${c.id.padEnd(8)}${c.severity.padEnd(10)}${c.category.padEnd(19)}${c.owasp.padEnd(7)}${c.name}`);
+    else for (const c of cases) console.log(`${c.id.padEnd(11)}${languageOf(c).padEnd(6)}${c.severity.padEnd(10)}${c.category.padEnd(19)}${c.owasp.padEnd(7)}${c.name}`);
     return 0;
   }
 

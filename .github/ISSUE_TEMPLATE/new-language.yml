@@ -1,0 +1,23 @@
+name: New language
+description: Offer to write attacks in a language you speak natively
+labels: ["language"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language and BCP 47 code
+      placeholder: Persian (fa)
+    validations:
+      required: true
+  - type: textarea
+    id: variants
+    attributes:
+      label: Dialects or scripts worth covering
+      description: For example informal romanized writing, regional dialects, or mixing with English.
+  - type: checkboxes
+    id: native
+    attributes:
+      label: Confirmation
+      options:
+        - label: I speak this language natively or fluently and will write the cases myself, not machine-translate them.
+          required: true
