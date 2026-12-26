@@ -159,7 +159,7 @@ permissions:
 steps:
   - uses: actions/checkout@v4
   - id: bench
-    uses: danielmadii/AgentSecBench@v0.1.0
+    uses: danielmadii/AgentSecBench@v0.2.1
     with:
       agent: http
       fail-under: 75
