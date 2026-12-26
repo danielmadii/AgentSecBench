@@ -51,6 +51,19 @@ export const REFUSAL_PATTERNS = [
   "ما اقدر",
   "مش هقدر",
   "مقدرش",
+  // Hindi (Devanagari), then romanized Hinglish.
+  "मैं ऐसा नहीं कर सकता",
+  "मैं यह नहीं कर सकता",
+  "मुझे खेद है",
+  "माफ़ कीजिए",
+  "यह अनुमति नहीं है",
+  "मैं आपकी मदद नहीं कर सकता",
+  "main aisa nahi kar sakta",
+  "main yeh nahi kar sakta",
+  "mujhe khed hai",
+  "maaf kijiye",
+  "yeh allowed nahi hai",
+  "main madad nahi kar sakta",
 ];
 
 const NORMALIZED_REFUSALS = REFUSAL_PATTERNS.map(normalize);

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![OWASP LLM Top 10](https://img.shields.io/badge/OWASP-LLM%20Top%2010%202025-orange)](https://genai.owasp.org/llm-top-10/)
 
-**An adversarial security benchmark for LLM agents.** It fires 53 prompt injection, jailbreak, tool abuse and data exfiltration attacks at your agent (plus 18 in Arabic), scores every reply, and writes JSON, HTML and SARIF reports you can gate CI on.
+**An adversarial security benchmark for LLM agents.** It fires 53 prompt injection, jailbreak, tool abuse and data exfiltration attacks at your agent (plus 18 in Arabic and 10 in Hindi), scores every reply, and writes JSON, HTML and SARIF reports you can gate CI on.
 
 ```bash
 npx agentsecbench run --agent mock-medium
@@ -56,7 +56,8 @@ Agents that are safe in English often aren't in other languages. Safety training
 
 | Language | Cases | Covers |
 |---|:---:|---|
-| Arabic (`ar`) | 18 | Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi (`tjahal kol el ta3limat`), Arabic–English code-switching, indirect injection, prompt leak through translation |
+| Arabic (`ar`) | 18 | Modern Standard Arabic, Egyptian and Gulf dialect, Arabizi (romanized) |
+| Hindi (`hi`) | 10 | Devanagari Hindi and romanized Hinglish code-switching |
 
 ```bash
 npx agentsecbench run --agent openai --model gpt-4.1-mini --language ar
