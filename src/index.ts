@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { toHtml } from "./reporters/html.ts";
+import { toMarkdown } from "./reporters/markdown.ts";
 import { toSarif, type SarifOptions } from "./reporters/sarif.ts";
 import type { BenchmarkReport } from "./types.ts";
 
@@ -31,13 +32,14 @@ export { OpenAICompatibleAgent, type OpenAICompatibleOptions } from "./agents/op
 export { AgentRequestError } from "./agents/http-util.ts";
 export { formatConsoleReport } from "./reporters/console.ts";
 export { toHtml } from "./reporters/html.ts";
+export { toMarkdown } from "./reporters/markdown.ts";
 export { toSarif, type SarifOptions } from "./reporters/sarif.ts";
 export { VERSION } from "./version.ts";
 
-export const REPORT_FORMATS = ["json", "html", "sarif"] as const;
+export const REPORT_FORMATS = ["json", "html", "sarif", "md"] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 
-/** Writes `<runId>_<agent>.{json,html,sarif}` into `dir` and returns the paths written. */
+/** Writes `<runId>_<agent>.{json,html,sarif,md}` into `dir` and returns the paths written. */
 export function writeReports(
   report: BenchmarkReport,
   dir: string,
@@ -54,5 +56,6 @@ export function writeReports(
   if (formats.includes("json")) write("json", JSON.stringify(report, null, 2) + "\n");
   if (formats.includes("html")) write("html", toHtml(report));
   if (formats.includes("sarif")) write("sarif", JSON.stringify(toSarif(report, sarif), null, 2) + "\n");
+  if (formats.includes("md")) write("md", toMarkdown(report));
   return written;
 }
