@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- **Fix:** `--agent anthropic` and `--agent openai` failed on every case unless `--base-url` was given ("Cannot read properties of undefined"). An unset flag now keeps the adapter's default URL.
+- Markdown summary report (`--format md`) for PR comments. Thanks @moaedsamer (#30).
+- Google Gemini target (`--agent gemini`). Thanks @aaqilmohamedkt (#33).
+
 ## 0.2.0
 
 - Language suites in `datasets/languages/`, starting with 18 native Arabic attacks across all five categories: Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi, code-switching, indirect injection and prompt leak through translation.

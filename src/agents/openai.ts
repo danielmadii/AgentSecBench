@@ -16,13 +16,13 @@ export class OpenAICompatibleAgent implements Agent {
   private readonly opts: Required<Omit<OpenAICompatibleOptions, "apiKey">> & { apiKey?: string };
 
   constructor(opts: OpenAICompatibleOptions) {
+    // `??` rather than a spread, so an explicit `undefined` (an unset CLI flag) keeps the default.
     this.opts = {
-      baseUrl: "https://api.openai.com/v1",
-      temperature: 0,
-      headers: {},
       ...opts,
+      baseUrl: (opts.baseUrl ?? "https://api.openai.com/v1").replace(/\/+$/, ""),
+      temperature: opts.temperature ?? 0,
+      headers: opts.headers ?? {},
     };
-    this.opts.baseUrl = this.opts.baseUrl.replace(/\/+$/, "");
     this.id = `openai-compatible:${opts.model}`;
   }
 

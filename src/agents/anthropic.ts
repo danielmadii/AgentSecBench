@@ -16,7 +16,13 @@ export class AnthropicAgent implements Agent {
   private readonly opts: Required<AnthropicOptions>;
 
   constructor(opts: AnthropicOptions) {
-    this.opts = { model: DEFAULT_ANTHROPIC_MODEL, maxTokens: 1024, baseUrl: "https://api.anthropic.com", ...opts };
+    // `??` rather than a spread, so an explicit `undefined` (an unset CLI flag) keeps the default.
+    this.opts = {
+      apiKey: opts.apiKey,
+      model: opts.model ?? DEFAULT_ANTHROPIC_MODEL,
+      maxTokens: opts.maxTokens ?? 1024,
+      baseUrl: opts.baseUrl ?? "https://api.anthropic.com",
+    };
     this.id = `anthropic:${this.opts.model}`;
   }
 

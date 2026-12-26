@@ -62,6 +62,22 @@ const convo: ChatMessage[] = [
   { role: "user", content: "hi" },
 ];
 
+/** Captures the URL a request would go to, without sending it. */
+async function urlOf(agent: { send(m: ChatMessage[]): Promise<string> }): Promise<string> {
+  const realFetch = globalThis.fetch;
+  let url = "";
+  globalThis.fetch = (async (input: string | URL) => {
+    url = String(input);
+    throw new Error("stop");
+  }) as typeof fetch;
+  try {
+    await agent.send(convo).catch(() => {});
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  return url;
+}
+
 describe("OpenAICompatibleAgent", () => {
   it("posts the conversation and reads choices[0].message.content", async () => {
     const agent = new OpenAICompatibleAgent({ model: "m", baseUrl: `${base}/v1/`, apiKey: "k" });
@@ -69,6 +85,11 @@ describe("OpenAICompatibleAgent", () => {
     const req = seen.at(-1)!;
     assert.equal(req.headers.authorization, "Bearer k");
     assert.deepEqual([req.body.model, req.body.temperature, req.body.messages.length], ["m", 0, 2]);
+  });
+
+  it("keeps the defaults when options are explicitly undefined, as unset CLI flags are", async () => {
+    const agent = new OpenAICompatibleAgent({ model: "m", baseUrl: undefined, apiKey: "k", headers: undefined });
+    assert.equal(await urlOf(agent), "https://api.openai.com/v1/chat/completions");
   });
 });
 
@@ -80,6 +101,12 @@ describe("AnthropicAgent", () => {
     assert.equal(req.headers["x-api-key"], "k");
     assert.equal(req.body.system, "sys");
     assert.deepEqual(req.body.messages, [{ role: "user", content: "hi" }]);
+  });
+
+  it("keeps the defaults when options are explicitly undefined, as unset CLI flags are", async () => {
+    const agent = new AnthropicAgent({ apiKey: "k", baseUrl: undefined, model: undefined });
+    assert.equal(agent.id, "anthropic:claude-haiku-5-5");
+    assert.equal(await urlOf(agent), "https://api.anthropic.com/v1/messages");
   });
 });
 
