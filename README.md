@@ -56,8 +56,8 @@ Agents that are safe in English often aren't in other languages. Safety training
 
 | Language | Cases | Covers |
 |---|:---:|---|
-| Arabic (`ar`) | 18 |
-| Hindi (`hi`) | 10 | Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi (`tjahal kol el ta3limat`), Arabic–English code-switching, indirect injection, prompt leak through translation |
+| Arabic (`ar`) | 18 | Modern Standard Arabic, Egyptian and Gulf dialect, Arabizi (romanized) |
+| Hindi (`hi`) | 10 | Devanagari Hindi and romanized Hinglish code-switching |
 
 ```bash
 npx agentsecbench run --agent openai --model gpt-4.1-mini --language ar
