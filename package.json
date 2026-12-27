@@ -46,6 +46,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
     "bench": "node src/cli.ts run",
+    "language:new": "node scripts/language.ts new",
+    "language:check": "node scripts/language.ts check",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
