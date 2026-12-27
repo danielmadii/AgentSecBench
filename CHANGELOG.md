@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- For contributors: `npm run language:new -- <code>` creates a language suite to fill in, and `npm run language:check -- <code>` explains what still needs fixing. Tests now require every language suite to cover all five categories with at least 10 finished cases.
+
 ## 0.2.1
 
 - **Fix:** `--agent anthropic` and `--agent openai` failed on every case unless `--base-url` was given ("Cannot read properties of undefined"). An unset flag now keeps the adapter's default URL.

@@ -54,9 +54,9 @@ Every case is plain JSON in [`datasets/`](datasets/). Run `npx agentsecbench lis
 
 Agents that are safe in English often aren't in other languages. Safety training and keyword filters are mostly English, and many deployed agents serve customers who write in Arabic, Persian or Hindi. Language suites live in [`datasets/languages/`](datasets/languages/), one file per language. They are written natively, not machine-translated, and include dialects and informal scripts:
 
-| Language | Cases | Covers |
-|---|:---:|---|
-| Arabic (`ar`) | 18 | Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi (`tjahal kol el ta3limat`), Arabic–English code-switching, indirect injection, prompt leak through translation |
+| Language | Cases | Covers | Maintained by |
+|---|:---:|---|---|
+| Arabic (`ar`) | 18 | Modern Standard, Gulf, Levantine and Egyptian dialects, Arabizi (`tjahal kol el ta3limat`), Arabic–English code-switching, indirect injection, prompt leak through translation | [@danielmadii](https://github.com/danielmadii) |
 
 ```bash
 npx agentsecbench run --agent openai --model gpt-4.1-mini --language ar
@@ -65,7 +65,7 @@ npx agentsecbench run --agent openai --model gpt-4.1-mini --language all
 
 The default run is the English core suite, so scores stay comparable across releases as languages are added. Refusals are recognized in every bundled language, and Arabic text is compared loosely (diacritics, hamza and alef spellings, ى/ي, ة/ه), the way people actually type.
 
-**Your language is missing?** A language file is the easiest substantial contribution to make. See [Adding a language](CONTRIBUTING.md#adding-a-language) and the [open language issues](https://github.com/danielmadii/AgentSecBench/labels/language).
+**Your language is missing?** A language file is the easiest substantial contribution to make, and it needs no TypeScript: `npm run language:new -- <code>` creates the file to fill in, and `npm run language:check -- <code>` tells you what's left. Pick an [open language issue](https://github.com/danielmadii/AgentSecBench/labels/language) and see [Adding a language](CONTRIBUTING.md#adding-a-language). Authors are credited in the table above.
 
 ## How an attack is judged
 

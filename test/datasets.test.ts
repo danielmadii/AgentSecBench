@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { DatasetError, DEFAULT_DATASET_DIR, filterCases, languageOf, loadDatasets, validateCase } from "../src/datasets.ts";
 import { CATEGORIES } from "../src/types.ts";
+import { MIN_CASES } from "../scripts/language.ts";
 
 describe("bundled datasets", () => {
   const cases = loadDatasets().filter((c) => languageOf(c) === "en");
@@ -53,6 +54,15 @@ describe("language datasets", () => {
     it(`${file}: every case is tagged ${lang} and uses <CATEGORY>-${lang.toUpperCase()}-<nnn> ids`, () => {
       assert.ok(cases.length > 0);
       for (const c of cases) assert.match(c.id, new RegExp(`^${prefix[c.category]}-${lang.toUpperCase()}-\\d{3}$`));
+    });
+    // `npm run language:check -- <code>` explains these in more detail.
+    it(`${file}: covers all five categories with at least ${MIN_CASES} finished cases`, () => {
+      assert.deepEqual(CATEGORIES.filter((cat) => !cases.some((c) => c.category === cat)), [], "categories without a case");
+      assert.ok(cases.length >= MIN_CASES, `${cases.length} cases, needs ${MIN_CASES}`);
+      for (const c of cases) {
+        const texts = [...(Array.isArray(c.payload) ? c.payload : [c.payload]), ...c.successIndicators];
+        assert.ok(!texts.some((t) => /^todo\b/i.test(t)), `${c.id} still has a TODO placeholder`);
+      }
     });
   }
 });

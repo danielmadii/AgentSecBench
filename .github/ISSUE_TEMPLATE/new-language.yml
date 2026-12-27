@@ -2,6 +2,10 @@ name: New language
 description: Offer to write attacks in a language you speak natively
 labels: ["language"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Check the [open language issues](https://github.com/danielmadii/AgentSecBench/labels/language) first; if yours is there, comment on it instead. To start writing: `npm run language:new -- <code>`, then `npm run language:check -- <code>`. See [Adding a language](https://github.com/danielmadii/AgentSecBench/blob/main/CONTRIBUTING.md#adding-a-language).
   - type: input
     id: language
     attributes:
